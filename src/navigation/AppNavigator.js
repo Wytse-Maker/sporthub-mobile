@@ -1,14 +1,17 @@
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
+import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
 
 import EventsScreen from "../screens/EventsScreen";
 import EventDetailScreen from "../screens/EventDetailScreen";
 import BookingScreen from "../screens/BookingScreen";
 import BookingConfirmationScreen from "../screens/BookingConfirmationScreen";
 import MyBookingsScreen from "../screens/MyBookingsScreen";
+import SettingsScreen from "../screens/SettingsScreen";
 
 const Stack = createNativeStackNavigator();
+const Tab = createBottomTabNavigator();
 
-const AppNavigator = () => {
+const EventsNavigator = () => {
   return (
     <Stack.Navigator>
       <Stack.Screen
@@ -36,13 +39,44 @@ const AppNavigator = () => {
         component={BookingConfirmationScreen}
         options={{ title: "Booking Confirmed" }}
       />
+    </Stack.Navigator>
+  );
+};
 
-      <Stack.Screen
+const AppNavigator = () => {
+  return (
+    <Tab.Navigator
+      initialRouteName="EventsTab"
+      screenOptions={{
+        tabBarActiveTintColor: "#333",
+        tabBarInactiveTintColor: "#999",
+        tabBarLabelStyle: {
+          fontSize: 13,
+          fontWeight: "bold",
+        },
+      }}
+    >
+      <Tab.Screen
+        name="EventsTab"
+        component={EventsNavigator}
+        options={{
+          title: "Events",
+          headerShown: false,
+        }}
+      />
+
+      <Tab.Screen
         name="MyBookings"
         component={MyBookingsScreen}
         options={{ title: "My Bookings" }}
       />
-    </Stack.Navigator>
+
+      <Tab.Screen
+        name="Settings"
+        component={SettingsScreen}
+        options={{ title: "Settings" }}
+      />
+    </Tab.Navigator>
   );
 };
 

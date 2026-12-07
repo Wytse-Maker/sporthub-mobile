@@ -10,8 +10,11 @@ import {
 import { useState, useEffect } from "react";
 import EventCard from "../components/EventCard";
 import getEvents from "../services/eventService";
+import { useSettings } from "../context/SettingsContext";
 
 const EventsScreen = ({ navigation }) => {
+  const { showPastEvents } = useSettings();
+
   const [searchText, setSearchText] = useState("");
   const [events, setEvents] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -37,10 +40,16 @@ const EventsScreen = ({ navigation }) => {
   }, []);
 
   const now = new Date();
+  const searchValue = searchText.trim().toLowerCase();
 
   const filteredEvents = events
     .filter((item) => {
-      const searchValue = searchText.toLowerCase();
+      const eventDate = new Date(item.startTime);
+      const isPastEvent = eventDate < now;
+
+      if (!showPastEvents && isPastEvent) {
+        return false;
+      }
 
       return (
         item.homeTeamName.toLowerCase().includes(searchValue) ||
@@ -94,18 +103,12 @@ const EventsScreen = ({ navigation }) => {
     <View style={styles.container}>
       <Text style={styles.title}>SportHub Events</Text>
 
-      <Pressable
-        style={styles.bookingsButton}
-        onPress={() => navigation.navigate("MyBookings")}
-      >
-        <Text style={styles.bookingsButtonText}>My Bookings</Text>
-      </Pressable>
-
       <TextInput
         value={searchText}
         onChangeText={setSearchText}
         style={styles.searchbar}
         placeholder="Search events..."
+        accessibilityLabel="Search sporting events"
       />
 
       <FlatList
@@ -143,21 +146,6 @@ const styles = StyleSheet.create({
     fontWeight: "bold",
     marginTop: 10,
     marginHorizontal: 10,
-  },
-
-  bookingsButton: {
-    marginHorizontal: 10,
-    marginTop: 10,
-    padding: 12,
-    backgroundColor: "#333",
-    borderRadius: 8,
-    alignItems: "center",
-  },
-
-  bookingsButtonText: {
-    color: "white",
-    fontSize: 16,
-    fontWeight: "bold",
   },
 
   searchbar: {
