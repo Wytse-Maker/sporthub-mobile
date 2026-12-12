@@ -6,6 +6,12 @@ const EventAvailability = ({ event }) => {
 
   const styles = createStyles(colors);
 
+  const occupancy = Number(event.occupancyPercentage);
+
+  const occupancyPercentage = Number.isFinite(occupancy)
+    ? Math.max(0, Math.min(100, occupancy))
+    : 0;
+
   return (
     <View style={styles.container}>
       <Text style={styles.info}>
@@ -24,16 +30,27 @@ const EventAvailability = ({ event }) => {
         {t("occupancy")}: {event.occupancyPercentage}%
       </Text>
 
-      <View style={styles.occupancyBar}>
+      <View
+        style={styles.occupancyBar}
+        accessible={true}
+        accessibilityRole="progressbar"
+        accessibilityLabel={t("occupancy")}
+        accessibilityValue={{
+          min: 0,
+          max: 100,
+          now: Math.round(occupancyPercentage),
+        }}
+      >
         <View
           style={[
             styles.occupancyFill,
-            { width: `${event.occupancyPercentage}%` },
+            { width: `${occupancyPercentage}%` },
           ]}
         />
       </View>
 
       <Text
+        accessibilityLiveRegion="polite"
         style={[
           styles.status,
           event.soldOut
@@ -63,7 +80,9 @@ const createStyles = (colors) =>
 
     occupancyBar: {
       height: 20,
-      backgroundColor: colors.border,
+      backgroundColor: colors.background,
+      borderWidth: 1,
+      borderColor: colors.inputBorder,
       borderRadius: 10,
       marginTop: 10,
       overflow: "hidden",

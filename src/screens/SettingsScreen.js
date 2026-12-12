@@ -18,7 +18,7 @@ const SettingsScreen = () => {
 
   return (
     <ScreenContainer scrollable style={styles.content}>
-      <Text style={styles.title}>
+      <Text style={styles.title} accessibilityRole="header">
         {t("settings")}
       </Text>
 
@@ -40,9 +40,12 @@ const SettingsScreen = () => {
         <Switch
           value={darkMode}
           onValueChange={setDarkMode}
+          accessibilityRole="switch"
           accessibilityLabel={t("darkMode")}
+          accessibilityHint={t("darkModeDescription")}
+          accessibilityState={{ checked: darkMode }}
           trackColor={{
-            false: colors.border,
+            false: colors.switchTrackOff,
             true: colors.primary,
           }}
         />
@@ -62,16 +65,22 @@ const SettingsScreen = () => {
         <Switch
           value={showPastEvents}
           onValueChange={setShowPastEvents}
+          accessibilityRole="switch"
           accessibilityLabel={t("showPastEvents")}
+          accessibilityHint={t("showPastEventsDescription")}
+          accessibilityState={{ checked: showPastEvents }}
           trackColor={{
-            false: colors.border,
+            false: colors.switchTrackOff,
             true: colors.primary,
           }}
         />
       </View>
 
       <View style={styles.languageSection}>
-        <Text style={styles.settingTitle}>
+        <Text
+          style={styles.settingTitle}
+          accessibilityRole="header"
+        >
           {t("language")}
         </Text>
 
@@ -79,16 +88,20 @@ const SettingsScreen = () => {
           {t("languageDescription")}
         </Text>
 
-        <View style={styles.languageOptions}>
+        <View
+          style={styles.languageOptions}
+          accessibilityRole="radiogroup"
+        >
           <Pressable
             style={[
               styles.languageButton,
               language === "en" && styles.selectedLanguageButton,
             ]}
             onPress={() => setLanguage("en")}
-            accessibilityRole="button"
+            accessibilityRole="radio"
+            accessibilityLabel="English"
             accessibilityState={{
-              selected: language === "en",
+              checked: language === "en",
             }}
           >
             <Text
@@ -98,7 +111,7 @@ const SettingsScreen = () => {
                   styles.selectedLanguageButtonText,
               ]}
             >
-              English
+              {language === "en" ? "✓ " : ""}English
             </Text>
           </Pressable>
 
@@ -108,9 +121,10 @@ const SettingsScreen = () => {
               language === "nl" && styles.selectedLanguageButton,
             ]}
             onPress={() => setLanguage("nl")}
-            accessibilityRole="button"
+            accessibilityRole="radio"
+            accessibilityLabel="Nederlands"
             accessibilityState={{
-              selected: language === "nl",
+              checked: language === "nl",
             }}
           >
             <Text
@@ -120,7 +134,7 @@ const SettingsScreen = () => {
                   styles.selectedLanguageButtonText,
               ]}
             >
-              Nederlands
+              {language === "nl" ? "✓ " : ""}Nederlands
             </Text>
           </Pressable>
         </View>
@@ -154,6 +168,7 @@ const createStyles = (colors) =>
       justifyContent: "space-between",
       marginTop: 30,
       paddingVertical: 15,
+      minHeight: 48,
       borderBottomWidth: 1,
       borderBottomColor: colors.border,
     },
@@ -195,7 +210,7 @@ const createStyles = (colors) =>
       minHeight: 48,
       padding: 12,
       borderWidth: 1,
-      borderColor: colors.border,
+      borderColor: colors.inputBorder,
       borderRadius: 8,
       backgroundColor: colors.card,
       alignItems: "center",
