@@ -1,87 +1,138 @@
 import { View, Text, StyleSheet, Pressable } from "react-native";
+import { useSettings } from "../context/SettingsContext";
 
 const BookingConfirmationScreen = ({ route, navigation }) => {
   const { event, numberOfTickets, booking } = route.params;
+  const { colors, t } = useSettings();
+
+  const styles = createStyles(colors);
 
   const totalPrice = event.ticketPrice * numberOfTickets;
 
+  const bookingStatus =
+    booking.status === "ACTIVE"
+      ? t("active")
+      : booking.status === "CANCELLED"
+        ? t("cancelled")
+        : booking.status;
+
   return (
     <View style={styles.container}>
-      <Text style={styles.title}>Booking Confirmed</Text>
+      <Text style={styles.title}>
+        {t("bookingConfirmed")}
+      </Text>
 
       <Text style={styles.message}>
-        Your booking has been created successfully.
+        {t("bookingSuccess")}
       </Text>
 
       <Text style={styles.info}>
         {event.homeTeamName} vs {event.awayTeamName}
       </Text>
 
-      <Text style={styles.info}>Venue: {event.venueName}</Text>
+      <Text style={styles.info}>
+        {t("venue")}: {event.venueName}
+      </Text>
 
       <Text style={styles.info}>
-        Price per ticket: €{Number(event.ticketPrice).toFixed(2)}
+        {t("pricePerTicket")}: €{Number(event.ticketPrice).toFixed(2)}
       </Text>
 
-      <Text style={styles.info}>Tickets: {numberOfTickets}</Text>
+      <Text style={styles.info}>
+        {t("tickets")}: {numberOfTickets}
+      </Text>
 
       <Text style={styles.totalPrice}>
-        Total price: €{totalPrice.toFixed(2)}
+        {t("totalPrice")}: €{totalPrice.toFixed(2)}
       </Text>
 
-      <Text style={styles.info}>Status: {booking.status}</Text>
+      <Text
+        style={[
+          styles.status,
+          booking.status === "ACTIVE"
+            ? styles.activeStatus
+            : booking.status === "CANCELLED"
+              ? styles.cancelledStatus
+              : null,
+        ]}
+      >
+        {t("status")}: {bookingStatus}
+      </Text>
 
       <Pressable
         style={styles.backButton}
+        accessibilityRole="button"
         onPress={() => navigation.popToTop()}
       >
-        <Text style={styles.backButtonText}>Back to Events</Text>
+        <Text style={styles.backButtonText}>
+          {t("backToEvents")}
+        </Text>
       </Pressable>
     </View>
   );
 };
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: "white",
-    padding: 20,
-  },
+const createStyles = (colors) =>
+  StyleSheet.create({
+    container: {
+      flex: 1,
+      backgroundColor: colors.background,
+      padding: 20,
+    },
 
-  title: {
-    fontSize: 25,
-    fontWeight: "bold",
-  },
+    title: {
+      fontSize: 25,
+      fontWeight: "bold",
+      color: colors.text,
+    },
 
-  message: {
-    marginTop: 15,
-    fontSize: 16,
-  },
+    message: {
+      marginTop: 15,
+      fontSize: 16,
+      color: colors.success,
+    },
 
-  info: {
-    marginTop: 10,
-    fontSize: 16,
-  },
+    info: {
+      marginTop: 10,
+      fontSize: 16,
+      color: colors.text,
+    },
 
-  totalPrice: {
-    marginTop: 15,
-    fontSize: 18,
-    fontWeight: "bold",
-  },
+    totalPrice: {
+      marginTop: 15,
+      fontSize: 18,
+      fontWeight: "bold",
+      color: colors.text,
+    },
 
-  backButton: {
-    marginTop: 30,
-    padding: 15,
-    backgroundColor: "#333",
-    borderRadius: 10,
-    alignItems: "center",
-  },
+    status: {
+      marginTop: 15,
+      fontSize: 16,
+      fontWeight: "bold",
+      color: colors.text,
+    },
 
-  backButtonText: {
-    color: "white",
-    fontSize: 16,
-    fontWeight: "bold",
-  },
-});
+    activeStatus: {
+      color: colors.success,
+    },
+
+    cancelledStatus: {
+      color: colors.error,
+    },
+
+    backButton: {
+      marginTop: 30,
+      padding: 15,
+      backgroundColor: colors.primary,
+      borderRadius: 10,
+      alignItems: "center",
+    },
+
+    backButtonText: {
+      color: colors.buttonText,
+      fontSize: 16,
+      fontWeight: "bold",
+    },
+  });
 
 export default BookingConfirmationScreen;

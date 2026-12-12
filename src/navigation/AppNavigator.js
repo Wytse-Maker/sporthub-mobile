@@ -8,16 +8,33 @@ import BookingConfirmationScreen from "../screens/BookingConfirmationScreen";
 import MyBookingsScreen from "../screens/MyBookingsScreen";
 import SettingsScreen from "../screens/SettingsScreen";
 
+import { useSettings } from "../context/SettingsContext";
+
 const Stack = createNativeStackNavigator();
 const Tab = createBottomTabNavigator();
 
 const EventsNavigator = () => {
+  const { colors, t } = useSettings();
+
   return (
-    <Stack.Navigator>
+    <Stack.Navigator
+      screenOptions={{
+        headerStyle: {
+          backgroundColor: colors.card,
+        },
+        headerTintColor: colors.text,
+        headerTitleStyle: {
+          fontWeight: "bold",
+        },
+        contentStyle: {
+          backgroundColor: colors.background,
+        },
+      }}
+    >
       <Stack.Screen
         name="Events"
         component={EventsScreen}
-        options={{ title: "SportHub Events" }}
+        options={{ title: t("sportHubEvents") }}
       />
 
       <Stack.Screen
@@ -31,25 +48,45 @@ const EventsNavigator = () => {
       <Stack.Screen
         name="Booking"
         component={BookingScreen}
-        options={{ title: "Book Tickets" }}
+        options={{ title: t("bookTickets") }}
       />
 
       <Stack.Screen
         name="BookingConfirmation"
         component={BookingConfirmationScreen}
-        options={{ title: "Booking Confirmed" }}
+        options={{ title: t("bookingConfirmed") }}
       />
     </Stack.Navigator>
   );
 };
 
 const AppNavigator = () => {
+  const { colors, t } = useSettings();
+
   return (
     <Tab.Navigator
       initialRouteName="EventsTab"
       screenOptions={{
-        tabBarActiveTintColor: "#333",
-        tabBarInactiveTintColor: "#999",
+        headerStyle: {
+          backgroundColor: colors.card,
+        },
+
+        headerTintColor: colors.text,
+
+        headerTitleStyle: {
+          fontWeight: "bold",
+        },
+
+        tabBarStyle: {
+          backgroundColor: colors.card,
+          borderTopColor: colors.border,
+        },
+
+        tabBarActiveTintColor: colors.text,
+        tabBarInactiveTintColor: colors.secondaryText,
+
+        tabBarActiveBackgroundColor: colors.background,
+
         tabBarLabelStyle: {
           fontSize: 13,
           fontWeight: "bold",
@@ -60,7 +97,7 @@ const AppNavigator = () => {
         name="EventsTab"
         component={EventsNavigator}
         options={{
-          title: "Events",
+          title: t("events"),
           headerShown: false,
         }}
       />
@@ -68,13 +105,13 @@ const AppNavigator = () => {
       <Tab.Screen
         name="MyBookings"
         component={MyBookingsScreen}
-        options={{ title: "My Bookings" }}
+        options={{ title: t("myBookings") }}
       />
 
       <Tab.Screen
         name="Settings"
         component={SettingsScreen}
-        options={{ title: "Settings" }}
+        options={{ title: t("settings") }}
       />
     </Tab.Navigator>
   );

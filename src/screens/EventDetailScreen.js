@@ -2,15 +2,22 @@ import { View, Text, StyleSheet, Pressable } from "react-native";
 import { useEffect, useState } from "react";
 import EventAvailability from "../components/EventAvailability";
 import { getEventAvailability } from "../services/eventService";
+import { useSettings } from "../context/SettingsContext";
 
 const EventDetailScreen = ({ route, navigation }) => {
   const { event } = route.params;
+  const { colors, t } = useSettings();
+
+  const styles = createStyles(colors);
 
   const [availability, setAvailability] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState("");
 
-  const [date = "", timeWithSeconds = ""] = (event.startTime ?? "").split("T");
+  const [date = "", timeWithSeconds = ""] = (
+    event.startTime ?? ""
+  ).split("T");
+
   const time = timeWithSeconds.slice(0, 5);
 
   const eventDateTime = new Date(event.startTime);
@@ -25,7 +32,7 @@ const EventDetailScreen = ({ route, navigation }) => {
         setAvailability(data);
       } catch (error) {
         console.error("Failed to load availability:", error);
-        setErrorMessage("Availability could not be loaded.");
+        setErrorMessage("availabilityLoadError");
       } finally {
         setIsLoading(false);
       }
@@ -49,26 +56,43 @@ const EventDetailScreen = ({ route, navigation }) => {
 
       <Text style={styles.venue}>{event.venueName}</Text>
 
-      <Text style={styles.info}>Date: {date}</Text>
-      <Text style={styles.info}>Time: {time}</Text>
-
       <Text style={styles.info}>
-        Ticket price: €{Number(event.ticketPrice).toFixed(2)}
+        {t("date")}: {date}
       </Text>
 
-      {isLoading && <Text style={styles.info}>Loading availability...</Text>}
+      <Text style={styles.info}>
+        {t("time")}: {time}
+      </Text>
 
-      {errorMessage !== "" && <Text style={styles.info}>{errorMessage}</Text>}
+      <Text style={styles.info}>
+        {t("ticketPrice")}: €{Number(event.ticketPrice).toFixed(2)}
+      </Text>
 
-      {availability && <EventAvailability event={eventWithAvailability} />}
+      {isLoading && (
+        <Text style={styles.loadingText}>
+          {t("loadingAvailability")}
+        </Text>
+      )}
+
+      {errorMessage !== "" && (
+        <Text style={styles.errorText}>
+          {t(errorMessage)}
+        </Text>
+      )}
+
+      {availability && (
+        <EventAvailability event={eventWithAvailability} />
+      )}
 
       {availability && (
         <Pressable
           style={[
             styles.bookButton,
-            (availability.soldOut || isPastEvent) && styles.disabledButton,
+            (availability.soldOut || isPastEvent) &&
+              styles.disabledButton,
           ]}
           disabled={availability.soldOut || isPastEvent}
+          accessibilityRole="button"
           onPress={() =>
             navigation.navigate("Booking", {
               event: eventWithAvailability,
@@ -77,10 +101,10 @@ const EventDetailScreen = ({ route, navigation }) => {
         >
           <Text style={styles.bookButtonText}>
             {isPastEvent
-              ? "Event ended"
+              ? t("eventEnded")
               : availability.soldOut
-                ? "Sold out"
-                : "Book tickets"}
+                ? t("soldOut")
+                : t("bookTickets")}
           </Text>
         </Pressable>
       )}
@@ -88,45 +112,62 @@ const EventDetailScreen = ({ route, navigation }) => {
   );
 };
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: "white",
-    padding: 20,
-  },
+const createStyles = (colors) =>
+  StyleSheet.create({
+    container: {
+      flex: 1,
+      backgroundColor: colors.background,
+      padding: 20,
+    },
 
-  title: {
-    fontSize: 25,
-    fontWeight: "bold",
-  },
+    title: {
+      fontSize: 25,
+      fontWeight: "bold",
+      color: colors.text,
+    },
 
-  venue: {
-    marginTop: 10,
-    fontSize: 16,
-  },
+    venue: {
+      marginTop: 10,
+      fontSize: 16,
+      color: colors.secondaryText,
+    },
 
-  info: {
-    marginTop: 10,
-    fontSize: 16,
-  },
+    info: {
+      marginTop: 10,
+      fontSize: 16,
+      color: colors.text,
+    },
 
-  bookButton: {
-    marginTop: 20,
-    padding: 15,
-    backgroundColor: "#333",
-    borderRadius: 10,
-    alignItems: "center",
-  },
+    loadingText: {
+      marginTop: 10,
+      fontSize: 16,
+      color: colors.secondaryText,
+    },
 
-  disabledButton: {
-    opacity: 0.4,
-  },
+    errorText: {
+      marginTop: 10,
+      fontSize: 16,
+      fontWeight: "bold",
+      color: colors.error,
+    },
 
-  bookButtonText: {
-    color: "white",
-    fontSize: 16,
-    fontWeight: "bold",
-  },
-});
+    bookButton: {
+      marginTop: 20,
+      padding: 15,
+      backgroundColor: colors.primary,
+      borderRadius: 10,
+      alignItems: "center",
+    },
+
+    disabledButton: {
+      opacity: 0.4,
+    },
+
+    bookButtonText: {
+      color: colors.buttonText,
+      fontSize: 16,
+      fontWeight: "bold",
+    },
+  });
 
 export default EventDetailScreen;

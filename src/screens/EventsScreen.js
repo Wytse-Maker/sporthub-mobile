@@ -13,7 +13,9 @@ import getEvents from "../services/eventService";
 import { useSettings } from "../context/SettingsContext";
 
 const EventsScreen = ({ navigation }) => {
-  const { showPastEvents } = useSettings();
+  const { showPastEvents, colors, t } = useSettings();
+
+  const styles = createStyles(colors);
 
   const [searchText, setSearchText] = useState("");
   const [events, setEvents] = useState([]);
@@ -29,7 +31,7 @@ const EventsScreen = ({ navigation }) => {
       setEvents(data);
     } catch (error) {
       console.error("Failed to load events:", error);
-      setErrorMessage("Events could not be loaded. Please try again.");
+      setErrorMessage("eventsLoadError");
     } finally {
       setIsLoading(false);
     }
@@ -82,7 +84,9 @@ const EventsScreen = ({ navigation }) => {
   if (isLoading) {
     return (
       <View style={styles.container}>
-        <Text style={styles.loadingText}>Loading events...</Text>
+        <Text style={styles.loadingText}>
+          {t("loadingEvents")}
+        </Text>
       </View>
     );
   }
@@ -90,10 +94,18 @@ const EventsScreen = ({ navigation }) => {
   if (errorMessage !== "") {
     return (
       <View style={styles.container}>
-        <Text style={styles.errorText}>{errorMessage}</Text>
+        <Text style={styles.errorText}>
+          {t(errorMessage)}
+        </Text>
 
-        <Pressable style={styles.retryButton} onPress={loadEvents}>
-          <Text style={styles.retryButtonText}>Retry</Text>
+        <Pressable
+          style={styles.retryButton}
+          accessibilityRole="button"
+          onPress={loadEvents}
+        >
+          <Text style={styles.retryButtonText}>
+            {t("retry")}
+          </Text>
         </Pressable>
       </View>
     );
@@ -101,14 +113,17 @@ const EventsScreen = ({ navigation }) => {
 
   return (
     <View style={styles.container}>
-      <Text style={styles.title}>SportHub Events</Text>
+      <Text style={styles.title}>
+        {t("sportHubEvents")}
+      </Text>
 
       <TextInput
         value={searchText}
         onChangeText={setSearchText}
         style={styles.searchbar}
-        placeholder="Search events..."
-        accessibilityLabel="Search sporting events"
+        placeholder={t("searchEvents")}
+        placeholderTextColor={colors.placeholder}
+        accessibilityLabel={t("searchAccessibility")}
       />
 
       <FlatList
@@ -118,7 +133,9 @@ const EventsScreen = ({ navigation }) => {
           filteredEvents.length === 0 ? styles.emptyList : undefined
         }
         ListEmptyComponent={
-          <Text style={styles.emptyText}>No events found.</Text>
+          <Text style={styles.emptyText}>
+            {t("noEventsFound")}
+          </Text>
         }
         renderItem={({ item }) => (
           <EventCard
@@ -135,60 +152,67 @@ const EventsScreen = ({ navigation }) => {
   );
 };
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: "white",
-  },
+const createStyles = (colors) =>
+  StyleSheet.create({
+    container: {
+      flex: 1,
+      backgroundColor: colors.background,
+    },
 
-  title: {
-    fontSize: 25,
-    fontWeight: "bold",
-    marginTop: 10,
-    marginHorizontal: 10,
-  },
+    title: {
+      fontSize: 25,
+      fontWeight: "bold",
+      marginTop: 10,
+      marginHorizontal: 10,
+      color: colors.text,
+    },
 
-  searchbar: {
-    padding: 10,
-    borderWidth: 1,
-    borderColor: "#999",
-    borderRadius: 8,
-    margin: 10,
-  },
+    searchbar: {
+      padding: 10,
+      borderWidth: 1,
+      borderColor: colors.border,
+      borderRadius: 8,
+      margin: 10,
+      backgroundColor: colors.inputBackground,
+      color: colors.text,
+    },
 
-  loadingText: {
-    margin: 20,
-    fontSize: 16,
-  },
+    loadingText: {
+      margin: 20,
+      fontSize: 16,
+      color: colors.secondaryText,
+    },
 
-  errorText: {
-    margin: 20,
-    fontSize: 16,
-    fontWeight: "bold",
-  },
+    errorText: {
+      margin: 20,
+      fontSize: 16,
+      fontWeight: "bold",
+      color: colors.error,
+    },
 
-  retryButton: {
-    marginHorizontal: 20,
-    padding: 12,
-    backgroundColor: "#333",
-    borderRadius: 8,
-    alignItems: "center",
-  },
+    retryButton: {
+      marginHorizontal: 20,
+      padding: 12,
+      backgroundColor: colors.primary,
+      borderRadius: 8,
+      alignItems: "center",
+    },
 
-  retryButtonText: {
-    color: "white",
-    fontSize: 16,
-    fontWeight: "bold",
-  },
+    retryButtonText: {
+      color: colors.buttonText,
+      fontSize: 16,
+      fontWeight: "bold",
+    },
 
-  emptyList: {
-    flexGrow: 1,
-  },
+    emptyList: {
+      flexGrow: 1,
+    },
 
-  emptyText: {
-    margin: 20,
-    fontSize: 16,
-  },
-});
+    emptyText: {
+      margin: 20,
+      fontSize: 16,
+      color: colors.secondaryText,
+    },
+  });
 
 export default EventsScreen;
