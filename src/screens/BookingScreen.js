@@ -1,9 +1,13 @@
 import { View, Text, StyleSheet, Pressable } from "react-native";
 import { useState } from "react";
 import createBooking from "../services/bookingService";
+import { useSettings } from "../context/SettingsContext";
 
 const BookingScreen = ({ route, navigation }) => {
   const { event } = route.params;
+  const { colors, t } = useSettings();
+
+  const styles = createStyles(colors);
 
   const [ticketCount, setTicketCount] = useState(1);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -32,7 +36,7 @@ const BookingScreen = ({ route, navigation }) => {
     } catch (error) {
       console.error("Booking failed:", error);
 
-      setErrorMessage("Booking could not be completed. Please try again.");
+      setErrorMessage("bookingError");
     } finally {
       setIsSubmitting(false);
     }
@@ -40,19 +44,28 @@ const BookingScreen = ({ route, navigation }) => {
 
   return (
     <View style={styles.container}>
-      <Text style={styles.title}>Book Tickets</Text>
+      <Text style={styles.title}>
+        {t("bookTickets")}
+      </Text>
 
       <Text style={styles.matchup}>
         {event.homeTeamName} vs {event.awayTeamName}
       </Text>
 
       <Text style={styles.priceText}>
-        Price per ticket: €{Number(event.ticketPrice).toFixed(2)}
+        {t("pricePerTicket")}: €{Number(event.ticketPrice).toFixed(2)}
       </Text>
 
       <View style={styles.counter}>
         <Pressable
-          style={styles.counterButton}
+          style={[
+            styles.counterButton,
+            (ticketCount <= 1 || isSubmitting) &&
+              styles.disabledButton,
+          ]}
+          disabled={ticketCount <= 1 || isSubmitting}
+          accessibilityLabel={t("decreaseTickets")}
+          accessibilityRole="button"
           onPress={() => {
             if (ticketCount > 1) {
               setTicketCount(ticketCount - 1);
@@ -65,7 +78,14 @@ const BookingScreen = ({ route, navigation }) => {
         <Text style={styles.ticketCount}>{ticketCount}</Text>
 
         <Pressable
-          style={styles.counterButton}
+          style={[
+            styles.counterButton,
+            (ticketCount >= maxTickets || isSubmitting) &&
+              styles.disabledButton,
+          ]}
+          disabled={ticketCount >= maxTickets || isSubmitting}
+          accessibilityLabel={t("increaseTickets")}
+          accessibilityRole="button"
           onPress={() => {
             if (ticketCount < maxTickets) {
               setTicketCount(ticketCount + 1);
@@ -77,114 +97,130 @@ const BookingScreen = ({ route, navigation }) => {
       </View>
 
       <Text style={styles.availabilityText}>
-        Maximum {maxTickets} tickets for this booking
+        {t("maximumTickets", { count: maxTickets })}
       </Text>
 
       <Text style={styles.totalPriceText}>
-        Total price: €{totalPrice.toFixed(2)}
+        {t("totalPrice")}: €{totalPrice.toFixed(2)}
       </Text>
 
       {errorMessage !== "" && (
-        <Text style={styles.errorText}>{errorMessage}</Text>
+        <Text style={styles.errorText}>
+          {t(errorMessage)}
+        </Text>
       )}
 
       <Pressable
-        style={[styles.confirmButton, isSubmitting && styles.disabledButton]}
+        style={[
+          styles.confirmButton,
+          isSubmitting && styles.disabledButton,
+        ]}
         disabled={isSubmitting}
+        accessibilityRole="button"
         onPress={handleConfirmBooking}
       >
         <Text style={styles.confirmButtonText}>
-          {isSubmitting ? "Booking..." : "Confirm booking"}
+          {isSubmitting
+            ? t("bookingInProgress")
+            : t("confirmBooking")}
         </Text>
       </Pressable>
     </View>
   );
 };
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: "white",
-    padding: 20,
-  },
+const createStyles = (colors) =>
+  StyleSheet.create({
+    container: {
+      flex: 1,
+      backgroundColor: colors.background,
+      padding: 20,
+    },
 
-  title: {
-    fontSize: 25,
-    fontWeight: "bold",
-  },
+    title: {
+      fontSize: 25,
+      fontWeight: "bold",
+      color: colors.text,
+    },
 
-  matchup: {
-    marginTop: 15,
-    fontSize: 18,
-    fontWeight: "bold",
-  },
+    matchup: {
+      marginTop: 15,
+      fontSize: 18,
+      fontWeight: "bold",
+      color: colors.text,
+    },
 
-  priceText: {
-    marginTop: 15,
-    fontSize: 16,
-  },
+    priceText: {
+      marginTop: 15,
+      fontSize: 16,
+      color: colors.text,
+    },
 
-  counter: {
-    flexDirection: "row",
-    alignItems: "center",
-    marginTop: 25,
-  },
+    counter: {
+      flexDirection: "row",
+      alignItems: "center",
+      marginTop: 25,
+    },
 
-  counterButton: {
-    width: 45,
-    height: 45,
-    backgroundColor: "#333",
-    borderRadius: 8,
-    justifyContent: "center",
-    alignItems: "center",
-  },
+    counterButton: {
+      width: 45,
+      height: 45,
+      backgroundColor: colors.primary,
+      borderRadius: 8,
+      justifyContent: "center",
+      alignItems: "center",
+    },
 
-  counterButtonText: {
-    color: "white",
-    fontSize: 24,
-    fontWeight: "bold",
-  },
+    counterButtonText: {
+      color: colors.buttonText,
+      fontSize: 24,
+      fontWeight: "bold",
+    },
 
-  ticketCount: {
-    marginHorizontal: 25,
-    fontSize: 22,
-    fontWeight: "bold",
-  },
+    ticketCount: {
+      marginHorizontal: 25,
+      fontSize: 22,
+      fontWeight: "bold",
+      color: colors.text,
+    },
 
-  availabilityText: {
-    marginTop: 10,
-    fontSize: 14,
-  },
+    availabilityText: {
+      marginTop: 10,
+      fontSize: 14,
+      color: colors.secondaryText,
+    },
 
-  totalPriceText: {
-    marginTop: 20,
-    fontSize: 18,
-    fontWeight: "bold",
-  },
+    totalPriceText: {
+      marginTop: 20,
+      fontSize: 18,
+      fontWeight: "bold",
+      color: colors.text,
+    },
 
-  confirmButton: {
-    marginTop: 30,
-    padding: 15,
-    backgroundColor: "#333",
-    borderRadius: 10,
-    alignItems: "center",
-  },
+    confirmButton: {
+      marginTop: 30,
+      padding: 15,
+      backgroundColor: colors.primary,
+      borderRadius: 10,
+      alignItems: "center",
+    },
 
-  confirmButtonText: {
-    color: "white",
-    fontSize: 16,
-    fontWeight: "bold",
-  },
+    confirmButtonText: {
+      color: colors.buttonText,
+      fontSize: 16,
+      fontWeight: "bold",
+    },
 
-  disabledButton: {
-    opacity: 0.5,
-  },
+    disabledButton: {
+      opacity: 0.5,
+    },
 
-  errorText: {
-    marginTop: 20,
-    fontSize: 14,
-    fontWeight: "bold",
-  },
-});
+    errorText: {
+      marginTop: 20,
+      fontSize: 14,
+      fontWeight: "bold",
+      color: colors.error,
+    },
+  });
 
 export default BookingScreen;
