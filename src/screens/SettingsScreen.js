@@ -1,5 +1,6 @@
 import { View, Text, StyleSheet, Switch, Pressable } from "react-native";
 import { useSettings } from "../context/SettingsContext";
+import ScreenContainer from "../components/ScreenContainer";
 
 const SettingsScreen = () => {
   const {
@@ -16,8 +17,10 @@ const SettingsScreen = () => {
   const styles = createStyles(colors);
 
   return (
-    <View style={styles.container}>
-      <Text style={styles.title}>{t("settings")}</Text>
+    <ScreenContainer scrollable style={styles.content}>
+      <Text style={styles.title}>
+        {t("settings")}
+      </Text>
 
       <Text style={styles.description}>
         {t("settingsDescription")}
@@ -122,16 +125,15 @@ const SettingsScreen = () => {
           </Pressable>
         </View>
       </View>
-    </View>
+    </ScreenContainer>
   );
 };
 
 const createStyles = (colors) =>
   StyleSheet.create({
-    container: {
-      flex: 1,
-      backgroundColor: colors.background,
+    content: {
       padding: 20,
+      paddingBottom: 30,
     },
 
     title: {
@@ -182,18 +184,22 @@ const createStyles = (colors) =>
 
     languageOptions: {
       flexDirection: "row",
+      flexWrap: "wrap",
       marginTop: 15,
       gap: 10,
     },
 
     languageButton: {
-      flex: 1,
+      flexGrow: 1,
+      flexBasis: 120,
+      minHeight: 48,
       padding: 12,
       borderWidth: 1,
       borderColor: colors.border,
       borderRadius: 8,
       backgroundColor: colors.card,
       alignItems: "center",
+      justifyContent: "center",
     },
 
     selectedLanguageButton: {
@@ -205,6 +211,7 @@ const createStyles = (colors) =>
       fontSize: 14,
       fontWeight: "bold",
       color: colors.text,
+      textAlign: "center",
     },
 
     selectedLanguageButtonText: {

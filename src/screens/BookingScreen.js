@@ -2,6 +2,7 @@ import { View, Text, StyleSheet, Pressable } from "react-native";
 import { useState } from "react";
 import createBooking from "../services/bookingService";
 import { useSettings } from "../context/SettingsContext";
+import ScreenContainer from "../components/ScreenContainer";
 
 const BookingScreen = ({ route, navigation }) => {
   const { event } = route.params;
@@ -43,7 +44,7 @@ const BookingScreen = ({ route, navigation }) => {
   };
 
   return (
-    <View style={styles.container}>
+    <ScreenContainer scrollable style={styles.content}>
       <Text style={styles.title}>
         {t("bookTickets")}
       </Text>
@@ -125,16 +126,15 @@ const BookingScreen = ({ route, navigation }) => {
             : t("confirmBooking")}
         </Text>
       </Pressable>
-    </View>
+    </ScreenContainer>
   );
 };
 
 const createStyles = (colors) =>
   StyleSheet.create({
-    container: {
-      flex: 1,
-      backgroundColor: colors.background,
+    content: {
       padding: 20,
+      paddingBottom: 30,
     },
 
     title: {
@@ -159,12 +159,16 @@ const createStyles = (colors) =>
     counter: {
       flexDirection: "row",
       alignItems: "center",
+      justifyContent: "center",
+      flexWrap: "wrap",
+      gap: 20,
       marginTop: 25,
     },
 
     counterButton: {
-      width: 45,
-      height: 45,
+      minWidth: 48,
+      minHeight: 48,
+      padding: 8,
       backgroundColor: colors.primary,
       borderRadius: 8,
       justifyContent: "center",
@@ -178,7 +182,8 @@ const createStyles = (colors) =>
     },
 
     ticketCount: {
-      marginHorizontal: 25,
+      minWidth: 30,
+      textAlign: "center",
       fontSize: 22,
       fontWeight: "bold",
       color: colors.text,
@@ -188,6 +193,7 @@ const createStyles = (colors) =>
       marginTop: 10,
       fontSize: 14,
       color: colors.secondaryText,
+      textAlign: "center",
     },
 
     totalPriceText: {
@@ -200,15 +206,18 @@ const createStyles = (colors) =>
     confirmButton: {
       marginTop: 30,
       padding: 15,
+      minHeight: 48,
       backgroundColor: colors.primary,
       borderRadius: 10,
       alignItems: "center",
+      justifyContent: "center",
     },
 
     confirmButtonText: {
       color: colors.buttonText,
       fontSize: 16,
       fontWeight: "bold",
+      textAlign: "center",
     },
 
     disabledButton: {

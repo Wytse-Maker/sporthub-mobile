@@ -1,5 +1,4 @@
 import {
-  View,
   Text,
   StyleSheet,
   TextInput,
@@ -9,6 +8,7 @@ import {
 
 import { useState, useEffect } from "react";
 import EventCard from "../components/EventCard";
+import ScreenContainer from "../components/ScreenContainer";
 import getEvents from "../services/eventService";
 import { useSettings } from "../context/SettingsContext";
 
@@ -83,17 +83,17 @@ const EventsScreen = ({ navigation }) => {
 
   if (isLoading) {
     return (
-      <View style={styles.container}>
+      <ScreenContainer>
         <Text style={styles.loadingText}>
           {t("loadingEvents")}
         </Text>
-      </View>
+      </ScreenContainer>
     );
   }
 
   if (errorMessage !== "") {
     return (
-      <View style={styles.container}>
+      <ScreenContainer>
         <Text style={styles.errorText}>
           {t(errorMessage)}
         </Text>
@@ -107,12 +107,12 @@ const EventsScreen = ({ navigation }) => {
             {t("retry")}
           </Text>
         </Pressable>
-      </View>
+      </ScreenContainer>
     );
   }
 
   return (
-    <View style={styles.container}>
+    <ScreenContainer>
       <Text style={styles.title}>
         {t("sportHubEvents")}
       </Text>
@@ -127,10 +127,14 @@ const EventsScreen = ({ navigation }) => {
       />
 
       <FlatList
+        style={styles.list}
         data={filteredEvents}
         keyExtractor={(item) => item.id.toString()}
+        keyboardShouldPersistTaps="handled"
         contentContainerStyle={
-          filteredEvents.length === 0 ? styles.emptyList : undefined
+          filteredEvents.length === 0
+            ? styles.emptyList
+            : styles.listContent
         }
         ListEmptyComponent={
           <Text style={styles.emptyText}>
@@ -148,17 +152,12 @@ const EventsScreen = ({ navigation }) => {
           />
         )}
       />
-    </View>
+    </ScreenContainer>
   );
 };
 
 const createStyles = (colors) =>
   StyleSheet.create({
-    container: {
-      flex: 1,
-      backgroundColor: colors.background,
-    },
-
     title: {
       fontSize: 25,
       fontWeight: "bold",
@@ -175,6 +174,14 @@ const createStyles = (colors) =>
       margin: 10,
       backgroundColor: colors.inputBackground,
       color: colors.text,
+    },
+
+    list: {
+      flex: 1,
+    },
+
+    listContent: {
+      paddingBottom: 15,
     },
 
     loadingText: {

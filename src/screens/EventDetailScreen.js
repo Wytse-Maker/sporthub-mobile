@@ -1,6 +1,7 @@
-import { View, Text, StyleSheet, Pressable } from "react-native";
+import { Text, StyleSheet, Pressable } from "react-native";
 import { useEffect, useState } from "react";
 import EventAvailability from "../components/EventAvailability";
+import ScreenContainer from "../components/ScreenContainer";
 import { getEventAvailability } from "../services/eventService";
 import { useSettings } from "../context/SettingsContext";
 
@@ -49,12 +50,14 @@ const EventDetailScreen = ({ route, navigation }) => {
     : event;
 
   return (
-    <View style={styles.container}>
+    <ScreenContainer scrollable style={styles.content}>
       <Text style={styles.title}>
         {event.homeTeamName} vs {event.awayTeamName}
       </Text>
 
-      <Text style={styles.venue}>{event.venueName}</Text>
+      <Text style={styles.venue}>
+        {event.venueName}
+      </Text>
 
       <Text style={styles.info}>
         {t("date")}: {date}
@@ -108,16 +111,15 @@ const EventDetailScreen = ({ route, navigation }) => {
           </Text>
         </Pressable>
       )}
-    </View>
+    </ScreenContainer>
   );
 };
 
 const createStyles = (colors) =>
   StyleSheet.create({
-    container: {
-      flex: 1,
-      backgroundColor: colors.background,
+    content: {
       padding: 20,
+      paddingBottom: 30,
     },
 
     title: {
@@ -147,7 +149,6 @@ const createStyles = (colors) =>
     errorText: {
       marginTop: 10,
       fontSize: 16,
-      fontWeight: "bold",
       color: colors.error,
     },
 
@@ -167,6 +168,7 @@ const createStyles = (colors) =>
       color: colors.buttonText,
       fontSize: 16,
       fontWeight: "bold",
+      textAlign: "center",
     },
   });
 

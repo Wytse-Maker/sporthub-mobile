@@ -1,5 +1,6 @@
-import { View, Text, StyleSheet, Pressable } from "react-native";
+import { Text, StyleSheet, Pressable } from "react-native";
 import { useSettings } from "../context/SettingsContext";
+import ScreenContainer from "../components/ScreenContainer";
 
 const BookingConfirmationScreen = ({ route, navigation }) => {
   const { event, numberOfTickets, booking } = route.params;
@@ -17,7 +18,7 @@ const BookingConfirmationScreen = ({ route, navigation }) => {
         : booking.status;
 
   return (
-    <View style={styles.container}>
+    <ScreenContainer scrollable style={styles.content}>
       <Text style={styles.title}>
         {t("bookingConfirmed")}
       </Text>
@@ -68,16 +69,15 @@ const BookingConfirmationScreen = ({ route, navigation }) => {
           {t("backToEvents")}
         </Text>
       </Pressable>
-    </View>
+    </ScreenContainer>
   );
 };
 
 const createStyles = (colors) =>
   StyleSheet.create({
-    container: {
-      flex: 1,
-      backgroundColor: colors.background,
+    content: {
       padding: 20,
+      paddingBottom: 30,
     },
 
     title: {
@@ -123,15 +123,18 @@ const createStyles = (colors) =>
     backButton: {
       marginTop: 30,
       padding: 15,
+      minHeight: 48,
       backgroundColor: colors.primary,
       borderRadius: 10,
       alignItems: "center",
+      justifyContent: "center",
     },
 
     backButtonText: {
       color: colors.buttonText,
       fontSize: 16,
       fontWeight: "bold",
+      textAlign: "center",
     },
   });
 

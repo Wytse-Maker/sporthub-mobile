@@ -5,6 +5,7 @@ import { useFocusEffect } from "@react-navigation/native";
 import { getBookingsByUserId, cancelBooking } from "../services/bookingService";
 import { getEventById } from "../services/eventService";
 import { useSettings } from "../context/SettingsContext";
+import ScreenContainer from "../components/ScreenContainer";
 
 const MyBookingsScreen = () => {
   const { colors, t } = useSettings();
@@ -81,17 +82,17 @@ const MyBookingsScreen = () => {
 
   if (isLoading) {
     return (
-      <View style={styles.container}>
+      <ScreenContainer style={styles.content}>
         <Text style={styles.loadingText}>
           {t("loadingBookings")}
         </Text>
-      </View>
+      </ScreenContainer>
     );
   }
 
   if (loadErrorMessage !== "") {
     return (
-      <View style={styles.container}>
+      <ScreenContainer style={styles.content}>
         <Text style={styles.errorText}>
           {t(loadErrorMessage)}
         </Text>
@@ -105,12 +106,12 @@ const MyBookingsScreen = () => {
             {t("retry")}
           </Text>
         </Pressable>
-      </View>
+      </ScreenContainer>
     );
   }
 
   return (
-    <View style={styles.container}>
+    <ScreenContainer style={styles.content}>
       <Text style={styles.title}>
         {t("myBookings")}
       </Text>
@@ -122,6 +123,8 @@ const MyBookingsScreen = () => {
       )}
 
       <FlatList
+        style={styles.list}
+        contentContainerStyle={styles.listContent}
         data={bookings}
         keyExtractor={(item) => item.id.toString()}
         ListEmptyComponent={
@@ -219,16 +222,15 @@ const MyBookingsScreen = () => {
           );
         }}
       />
-    </View>
+    </ScreenContainer>
   );
 };
 
 const createStyles = (colors) =>
   StyleSheet.create({
-    container: {
-      flex: 1,
-      backgroundColor: colors.background,
-      padding: 20,
+    content: {
+      paddingHorizontal: 20,
+      paddingTop: 20,
     },
 
     title: {
@@ -236,6 +238,14 @@ const createStyles = (colors) =>
       fontWeight: "bold",
       marginBottom: 20,
       color: colors.text,
+    },
+
+    list: {
+      flex: 1,
+    },
+
+    listContent: {
+      paddingBottom: 20,
     },
 
     loadingText: {
@@ -295,28 +305,34 @@ const createStyles = (colors) =>
     cancelButton: {
       marginTop: 15,
       padding: 10,
+      minHeight: 48,
       backgroundColor: colors.primary,
       borderRadius: 8,
       alignItems: "center",
+      justifyContent: "center",
     },
 
     cancelButtonText: {
       color: colors.buttonText,
       fontWeight: "bold",
+      textAlign: "center",
     },
 
     retryButton: {
       marginTop: 20,
       padding: 12,
+      minHeight: 48,
       backgroundColor: colors.primary,
       borderRadius: 8,
       alignItems: "center",
+      justifyContent: "center",
     },
 
     retryButtonText: {
       color: colors.buttonText,
       fontSize: 16,
       fontWeight: "bold",
+      textAlign: "center",
     },
 
     disabledButton: {
