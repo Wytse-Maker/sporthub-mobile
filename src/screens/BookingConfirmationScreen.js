@@ -19,15 +19,24 @@ const BookingConfirmationScreen = ({ route, navigation }) => {
 
   return (
     <ScreenContainer scrollable style={styles.content}>
-      <Text style={styles.title}>
+      <Text
+        style={styles.title}
+        accessibilityRole="header"
+      >
         {t("bookingConfirmed")}
       </Text>
 
-      <Text style={styles.message}>
+      <Text
+        style={styles.message}
+        accessibilityLiveRegion="polite"
+      >
         {t("bookingSuccess")}
       </Text>
 
-      <Text style={styles.info}>
+      <Text
+        style={styles.matchup}
+        accessibilityRole="header"
+      >
         {event.homeTeamName} vs {event.awayTeamName}
       </Text>
 
@@ -48,6 +57,7 @@ const BookingConfirmationScreen = ({ route, navigation }) => {
       </Text>
 
       <Text
+        accessibilityLiveRegion="polite"
         style={[
           styles.status,
           booking.status === "ACTIVE"
@@ -63,6 +73,7 @@ const BookingConfirmationScreen = ({ route, navigation }) => {
       <Pressable
         style={styles.backButton}
         accessibilityRole="button"
+        accessibilityLabel={t("backToEvents")}
         onPress={() => navigation.popToTop()}
       >
         <Text style={styles.backButtonText}>
@@ -90,6 +101,14 @@ const createStyles = (colors) =>
       marginTop: 15,
       fontSize: 16,
       color: colors.success,
+    },
+
+    matchup: {
+      marginTop: 20,
+      marginBottom: 5,
+      fontSize: 18,
+      fontWeight: "bold",
+      color: colors.text,
     },
 
     info: {

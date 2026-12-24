@@ -49,9 +49,15 @@ const EventDetailScreen = ({ route, navigation }) => {
       }
     : event;
 
+  const isBookingDisabled =
+    !availability || availability.soldOut || isPastEvent;
+
   return (
     <ScreenContainer scrollable style={styles.content}>
-      <Text style={styles.title}>
+      <Text
+        style={styles.title}
+        accessibilityRole="header"
+      >
         {event.homeTeamName} vs {event.awayTeamName}
       </Text>
 
@@ -72,13 +78,20 @@ const EventDetailScreen = ({ route, navigation }) => {
       </Text>
 
       {isLoading && (
-        <Text style={styles.loadingText}>
+        <Text
+          style={styles.loadingText}
+          accessibilityLiveRegion="polite"
+        >
           {t("loadingAvailability")}
         </Text>
       )}
 
       {errorMessage !== "" && (
-        <Text style={styles.errorText}>
+        <Text
+          style={styles.errorText}
+          accessibilityRole="alert"
+          accessibilityLiveRegion="assertive"
+        >
           {t(errorMessage)}
         </Text>
       )}
@@ -91,18 +104,25 @@ const EventDetailScreen = ({ route, navigation }) => {
         <Pressable
           style={[
             styles.bookButton,
-            (availability.soldOut || isPastEvent) &&
-              styles.disabledButton,
+            isBookingDisabled && styles.disabledButton,
           ]}
-          disabled={availability.soldOut || isPastEvent}
+          disabled={isBookingDisabled}
           accessibilityRole="button"
+          accessibilityState={{
+            disabled: isBookingDisabled,
+          }}
           onPress={() =>
             navigation.navigate("Booking", {
               event: eventWithAvailability,
             })
           }
         >
-          <Text style={styles.bookButtonText}>
+          <Text
+            style={[
+              styles.bookButtonText,
+              isBookingDisabled && styles.disabledButtonText,
+            ]}
+          >
             {isPastEvent
               ? t("eventEnded")
               : availability.soldOut
@@ -155,13 +175,19 @@ const createStyles = (colors) =>
     bookButton: {
       marginTop: 20,
       padding: 15,
+      minHeight: 48,
       backgroundColor: colors.primary,
       borderRadius: 10,
       alignItems: "center",
+      justifyContent: "center",
     },
 
     disabledButton: {
-      opacity: 0.4,
+      backgroundColor: colors.disabledBackground,
+    },
+
+    disabledButtonText: {
+      color: colors.disabledText,
     },
 
     bookButtonText: {

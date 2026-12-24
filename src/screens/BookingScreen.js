@@ -18,6 +18,9 @@ const BookingScreen = ({ route, navigation }) => {
 
   const totalPrice = event.ticketPrice * ticketCount;
 
+  const isDecreaseDisabled = ticketCount <= 1 || isSubmitting;
+  const isIncreaseDisabled = ticketCount >= maxTickets || isSubmitting;
+
   const handleConfirmBooking = async () => {
     if (isSubmitting) {
       return;
@@ -45,7 +48,10 @@ const BookingScreen = ({ route, navigation }) => {
 
   return (
     <ScreenContainer scrollable style={styles.content}>
-      <Text style={styles.title}>
+      <Text
+        style={styles.title}
+        accessibilityRole="header"
+      >
         {t("bookTickets")}
       </Text>
 
@@ -61,39 +67,63 @@ const BookingScreen = ({ route, navigation }) => {
         <Pressable
           style={[
             styles.counterButton,
-            (ticketCount <= 1 || isSubmitting) &&
-              styles.disabledButton,
+            isDecreaseDisabled && styles.disabledButton,
           ]}
-          disabled={ticketCount <= 1 || isSubmitting}
+          disabled={isDecreaseDisabled}
           accessibilityLabel={t("decreaseTickets")}
           accessibilityRole="button"
+          accessibilityState={{
+            disabled: isDecreaseDisabled,
+          }}
           onPress={() => {
             if (ticketCount > 1) {
               setTicketCount(ticketCount - 1);
             }
           }}
         >
-          <Text style={styles.counterButtonText}>-</Text>
+          <Text
+            style={[
+              styles.counterButtonText,
+              isDecreaseDisabled && styles.disabledButtonText,
+            ]}
+          >
+            -
+          </Text>
         </Pressable>
 
-        <Text style={styles.ticketCount}>{ticketCount}</Text>
+        <Text
+          style={styles.ticketCount}
+          accessibilityLabel={`${t("tickets")}: ${ticketCount}`}
+          accessibilityLiveRegion="polite"
+        >
+          {ticketCount}
+        </Text>
 
         <Pressable
           style={[
             styles.counterButton,
-            (ticketCount >= maxTickets || isSubmitting) &&
-              styles.disabledButton,
+            isIncreaseDisabled && styles.disabledButton,
           ]}
-          disabled={ticketCount >= maxTickets || isSubmitting}
+          disabled={isIncreaseDisabled}
           accessibilityLabel={t("increaseTickets")}
           accessibilityRole="button"
+          accessibilityState={{
+            disabled: isIncreaseDisabled,
+          }}
           onPress={() => {
             if (ticketCount < maxTickets) {
               setTicketCount(ticketCount + 1);
             }
           }}
         >
-          <Text style={styles.counterButtonText}>+</Text>
+          <Text
+            style={[
+              styles.counterButtonText,
+              isIncreaseDisabled && styles.disabledButtonText,
+            ]}
+          >
+            +
+          </Text>
         </Pressable>
       </View>
 
@@ -106,7 +136,11 @@ const BookingScreen = ({ route, navigation }) => {
       </Text>
 
       {errorMessage !== "" && (
-        <Text style={styles.errorText}>
+        <Text
+          style={styles.errorText}
+          accessibilityRole="alert"
+          accessibilityLiveRegion="assertive"
+        >
           {t(errorMessage)}
         </Text>
       )}
@@ -118,9 +152,18 @@ const BookingScreen = ({ route, navigation }) => {
         ]}
         disabled={isSubmitting}
         accessibilityRole="button"
+        accessibilityState={{
+          disabled: isSubmitting,
+          busy: isSubmitting,
+        }}
         onPress={handleConfirmBooking}
       >
-        <Text style={styles.confirmButtonText}>
+        <Text
+          style={[
+            styles.confirmButtonText,
+            isSubmitting && styles.disabledButtonText,
+          ]}
+        >
           {isSubmitting
             ? t("bookingInProgress")
             : t("confirmBooking")}
@@ -221,7 +264,11 @@ const createStyles = (colors) =>
     },
 
     disabledButton: {
-      opacity: 0.5,
+      backgroundColor: colors.disabledBackground,
+    },
+
+    disabledButtonText: {
+      color: colors.disabledText,
     },
 
     errorText: {

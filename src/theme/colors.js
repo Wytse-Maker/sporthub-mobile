@@ -10,6 +10,11 @@ export const lightColors = {
   error: "#B91C1C",
   inputBackground: "#FFFFFF",
   placeholder: "#777777",
+
+  inputBorder: "#767676",
+  switchTrackOff: "#767676",
+  disabledBackground: "#E5E7EB",
+  disabledText: "#4B5563",
 };
 
 export const darkColors = {
@@ -24,4 +29,9 @@ export const darkColors = {
   error: "#F87171",
   inputBackground: "#1E1E1E",
   placeholder: "#AAAAAA",
+
+  inputBorder: "#888888",
+  switchTrackOff: "#888888",
+  disabledBackground: "#374151",
+  disabledText: "#D1D5DB",
 };

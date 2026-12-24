@@ -83,7 +83,10 @@ const MyBookingsScreen = () => {
   if (isLoading) {
     return (
       <ScreenContainer style={styles.content}>
-        <Text style={styles.loadingText}>
+        <Text
+          style={styles.loadingText}
+          accessibilityLiveRegion="polite"
+        >
           {t("loadingBookings")}
         </Text>
       </ScreenContainer>
@@ -93,7 +96,11 @@ const MyBookingsScreen = () => {
   if (loadErrorMessage !== "") {
     return (
       <ScreenContainer style={styles.content}>
-        <Text style={styles.errorText}>
+        <Text
+          style={styles.errorText}
+          accessibilityRole="alert"
+          accessibilityLiveRegion="assertive"
+        >
           {t(loadErrorMessage)}
         </Text>
 
@@ -112,12 +119,19 @@ const MyBookingsScreen = () => {
 
   return (
     <ScreenContainer style={styles.content}>
-      <Text style={styles.title}>
+      <Text
+        style={styles.title}
+        accessibilityRole="header"
+      >
         {t("myBookings")}
       </Text>
 
       {actionErrorMessage !== "" && (
-        <Text style={styles.errorText}>
+        <Text
+          style={styles.errorText}
+          accessibilityRole="alert"
+          accessibilityLiveRegion="assertive"
+        >
           {t(actionErrorMessage)}
         </Text>
       )}
@@ -128,7 +142,10 @@ const MyBookingsScreen = () => {
         data={bookings}
         keyExtractor={(item) => item.id.toString()}
         ListEmptyComponent={
-          <Text style={styles.emptyText}>
+          <Text
+            style={styles.emptyText}
+            accessibilityLiveRegion="polite"
+          >
             {t("noBookings")}
           </Text>
         }
@@ -144,6 +161,7 @@ const MyBookingsScreen = () => {
 
           const isCancelled = item.status === "CANCELLED";
           const isCancelling = cancellingBookingId === item.id;
+          const isCancelDisabled = cancellingBookingId !== null;
 
           const bookingStatus =
             item.status === "ACTIVE"
@@ -159,7 +177,10 @@ const MyBookingsScreen = () => {
                 isCancelled && styles.cancelledCard,
               ]}
             >
-              <Text style={styles.matchup}>
+              <Text
+                style={styles.matchup}
+                accessibilityRole="header"
+              >
                 {item.event?.homeTeamName} vs {item.event?.awayTeamName}
               </Text>
 
@@ -188,6 +209,7 @@ const MyBookingsScreen = () => {
               </Text>
 
               <Text
+                accessibilityLiveRegion="polite"
                 style={[
                   styles.status,
                   isCancelled
@@ -204,14 +226,30 @@ const MyBookingsScreen = () => {
                 <Pressable
                   style={[
                     styles.cancelButton,
-                    cancellingBookingId !== null &&
-                      styles.disabledButton,
+                    isCancelDisabled && styles.disabledButton,
                   ]}
-                  disabled={cancellingBookingId !== null}
+                  disabled={isCancelDisabled}
                   accessibilityRole="button"
+                  accessibilityLabel={
+                    `${isCancelling
+                      ? t("cancelling")
+                      : t("cancelBooking")}: ` +
+                    `${item.event?.homeTeamName} vs ` +
+                    `${item.event?.awayTeamName}`
+                  }
+                  accessibilityState={{
+                    disabled: isCancelDisabled,
+                    busy: isCancelling,
+                  }}
                   onPress={() => handleCancelBooking(item.id)}
                 >
-                  <Text style={styles.cancelButtonText}>
+                  <Text
+                    style={[
+                      styles.cancelButtonText,
+                      isCancelDisabled &&
+                        styles.disabledButtonText,
+                    ]}
+                  >
                     {isCancelling
                       ? t("cancelling")
                       : t("cancelBooking")}
@@ -263,7 +301,7 @@ const createStyles = (colors) =>
     },
 
     cancelledCard: {
-      opacity: 0.85,
+      borderStyle: "dashed",
     },
 
     matchup: {
@@ -336,7 +374,11 @@ const createStyles = (colors) =>
     },
 
     disabledButton: {
-      opacity: 0.5,
+      backgroundColor: colors.disabledBackground,
+    },
+
+    disabledButtonText: {
+      color: colors.disabledText,
     },
 
     errorText: {

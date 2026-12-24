@@ -4,6 +4,7 @@ import {
   TextInput,
   FlatList,
   Pressable,
+  ActivityIndicator,
 } from "react-native";
 
 import { useState, useEffect } from "react";
@@ -83,8 +84,16 @@ const EventsScreen = ({ navigation }) => {
 
   if (isLoading) {
     return (
-      <ScreenContainer>
-        <Text style={styles.loadingText}>
+      <ScreenContainer style={styles.loadingContainer}>
+        <ActivityIndicator
+          size="large"
+          color={colors.primary}
+        />
+
+        <Text
+          style={styles.loadingText}
+          accessibilityLiveRegion="polite"
+        >
           {t("loadingEvents")}
         </Text>
       </ScreenContainer>
@@ -94,7 +103,11 @@ const EventsScreen = ({ navigation }) => {
   if (errorMessage !== "") {
     return (
       <ScreenContainer>
-        <Text style={styles.errorText}>
+        <Text
+          style={styles.errorText}
+          accessibilityRole="alert"
+          accessibilityLiveRegion="assertive"
+        >
           {t(errorMessage)}
         </Text>
 
@@ -113,7 +126,10 @@ const EventsScreen = ({ navigation }) => {
 
   return (
     <ScreenContainer>
-      <Text style={styles.title}>
+      <Text
+        style={styles.title}
+        accessibilityRole="header"
+      >
         {t("sportHubEvents")}
       </Text>
 
@@ -124,6 +140,9 @@ const EventsScreen = ({ navigation }) => {
         placeholder={t("searchEvents")}
         placeholderTextColor={colors.placeholder}
         accessibilityLabel={t("searchAccessibility")}
+        autoCorrect={false}
+        autoCapitalize="none"
+        returnKeyType="search"
       />
 
       <FlatList
@@ -137,7 +156,10 @@ const EventsScreen = ({ navigation }) => {
             : styles.listContent
         }
         ListEmptyComponent={
-          <Text style={styles.emptyText}>
+          <Text
+            style={styles.emptyText}
+            accessibilityLiveRegion="polite"
+          >
             {t("noEventsFound")}
           </Text>
         }
@@ -167,11 +189,13 @@ const createStyles = (colors) =>
     },
 
     searchbar: {
-      padding: 10,
+      padding: 12,
+      minHeight: 48,
       borderWidth: 1,
-      borderColor: colors.border,
+      borderColor: colors.inputBorder,
       borderRadius: 8,
       margin: 10,
+      fontSize: 16,
       backgroundColor: colors.inputBackground,
       color: colors.text,
     },
@@ -184,10 +208,17 @@ const createStyles = (colors) =>
       paddingBottom: 15,
     },
 
+    loadingContainer: {
+      justifyContent: "center",
+      alignItems: "center",
+      padding: 20,
+    },
+
     loadingText: {
-      margin: 20,
+      marginTop: 15,
       fontSize: 16,
       color: colors.secondaryText,
+      textAlign: "center",
     },
 
     errorText: {
@@ -200,15 +231,18 @@ const createStyles = (colors) =>
     retryButton: {
       marginHorizontal: 20,
       padding: 12,
+      minHeight: 48,
       backgroundColor: colors.primary,
       borderRadius: 8,
       alignItems: "center",
+      justifyContent: "center",
     },
 
     retryButtonText: {
       color: colors.buttonText,
       fontSize: 16,
       fontWeight: "bold",
+      textAlign: "center",
     },
 
     emptyList: {

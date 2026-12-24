@@ -15,10 +15,22 @@ const EventCard = ({ event, onPress }) => {
 
   const time = timeWithSeconds.slice(0, 5);
 
+  const accessibilityLabel = [
+    `${event.homeTeamName} vs ${event.awayTeamName}`,
+    `${t("venue")}: ${event.venueName}`,
+    `${t("date")}: ${date}`,
+    `${t("time")}: ${time}`,
+    isPastEvent ? t("eventEnded") : "",
+  ]
+    .filter(Boolean)
+    .join(". ");
+
   return (
     <Pressable
       onPress={onPress}
+      accessible={true}
       accessibilityRole="button"
+      accessibilityLabel={accessibilityLabel}
     >
       <View style={[styles.card, isPastEvent && styles.pastEventCard]}>
         <Text style={styles.matchup}>
@@ -55,35 +67,36 @@ const createStyles = (colors) =>
       marginBottom: 10,
       borderWidth: 1,
       borderRadius: 12,
+      minHeight: 48,
       backgroundColor: colors.card,
       borderColor: colors.border,
     },
 
     pastEventCard: {
-      opacity: 0.75,
+      borderStyle: "dashed",
     },
 
     matchup: {
-      fontSize: 15,
+      fontSize: 16,
       fontWeight: "bold",
       color: colors.text,
     },
 
     venue: {
       marginTop: 10,
-      fontSize: 12,
+      fontSize: 14,
       color: colors.secondaryText,
     },
 
     info: {
       marginTop: 5,
-      fontSize: 12,
+      fontSize: 14,
       color: colors.text,
     },
 
     endedText: {
       marginTop: 10,
-      fontSize: 13,
+      fontSize: 14,
       fontWeight: "bold",
       color: colors.error,
     },
