@@ -22,25 +22,47 @@ const EventsScreen = ({ navigation }) => {
   const [events, setEvents] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState("");
-
-  const loadEvents = async () => {
-    setIsLoading(true);
-    setErrorMessage("");
-
-    try {
-      const data = await getEvents();
-      setEvents(data);
-    } catch (error) {
-      console.error("Failed to load events:", error);
-      setErrorMessage("eventsLoadError");
-    } finally {
-      setIsLoading(false);
-    }
-  };
+  const [retryCount, setRetryCount] = useState(0);
 
   useEffect(() => {
+    let ignore = false;
+
+    const loadEvents = async () => {
+      try {
+        const data = await getEvents();
+
+        if (!Array.isArray(data)) {
+          throw new Error("Invalid events response");
+        }
+
+        if (!ignore) {
+          setEvents(data);
+        }
+      } catch (error) {
+        console.error("Failed to load events:", error);
+
+        if (!ignore) {
+          setErrorMessage("eventsLoadError");
+        }
+      } finally {
+        if (!ignore) {
+          setIsLoading(false);
+        }
+      }
+    };
+
     loadEvents();
-  }, []);
+
+    return () => {
+      ignore = true;
+    };
+  }, [retryCount]);
+
+  const handleRetry = () => {
+    setIsLoading(true);
+    setErrorMessage("");
+    setRetryCount((count) => count + 1);
+  };
 
   const now = new Date();
   const searchValue = searchText.trim().toLowerCase();
@@ -85,15 +107,9 @@ const EventsScreen = ({ navigation }) => {
   if (isLoading) {
     return (
       <ScreenContainer style={styles.loadingContainer}>
-        <ActivityIndicator
-          size="large"
-          color={colors.primary}
-        />
+        <ActivityIndicator size="large" color={colors.primary} />
 
-        <Text
-          style={styles.loadingText}
-          accessibilityLiveRegion="polite"
-        >
+        <Text style={styles.loadingText} accessibilityLiveRegion="polite">
           {t("loadingEvents")}
         </Text>
       </ScreenContainer>
@@ -114,11 +130,9 @@ const EventsScreen = ({ navigation }) => {
         <Pressable
           style={styles.retryButton}
           accessibilityRole="button"
-          onPress={loadEvents}
+          onPress={handleRetry}
         >
-          <Text style={styles.retryButtonText}>
-            {t("retry")}
-          </Text>
+          <Text style={styles.retryButtonText}>{t("retry")}</Text>
         </Pressable>
       </ScreenContainer>
     );
@@ -126,10 +140,7 @@ const EventsScreen = ({ navigation }) => {
 
   return (
     <ScreenContainer>
-      <Text
-        style={styles.title}
-        accessibilityRole="header"
-      >
+      <Text style={styles.title} accessibilityRole="header">
         {t("sportHubEvents")}
       </Text>
 
@@ -151,15 +162,10 @@ const EventsScreen = ({ navigation }) => {
         keyExtractor={(item) => item.id.toString()}
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={
-          filteredEvents.length === 0
-            ? styles.emptyList
-            : styles.listContent
+          filteredEvents.length === 0 ? styles.emptyList : styles.listContent
         }
         ListEmptyComponent={
-          <Text
-            style={styles.emptyText}
-            accessibilityLiveRegion="polite"
-          >
+          <Text style={styles.emptyText} accessibilityLiveRegion="polite">
             {t("noEventsFound")}
           </Text>
         }

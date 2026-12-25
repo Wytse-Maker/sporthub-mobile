@@ -4,25 +4,39 @@ import createBooking from "../services/bookingService";
 import { useSettings } from "../context/SettingsContext";
 import ScreenContainer from "../components/ScreenContainer";
 
+const MAX_TICKETS_PER_BOOKING = 4;
+
 const BookingScreen = ({ route, navigation }) => {
   const { event } = route.params;
   const { colors, t } = useSettings();
 
   const styles = createStyles(colors);
 
-  const [ticketCount, setTicketCount] = useState(1);
+  const availableTickets = Number(event.availableTickets);
+
+  const maxTickets =
+    Number.isSafeInteger(availableTickets) && availableTickets > 0
+      ? Math.min(MAX_TICKETS_PER_BOOKING, availableTickets)
+      : 0;
+
+  const [ticketCount, setTicketCount] = useState(maxTickets > 0 ? 1 : 0);
+
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
-
-  const maxTickets = Math.min(4, event.availableTickets);
 
   const totalPrice = event.ticketPrice * ticketCount;
 
   const isDecreaseDisabled = ticketCount <= 1 || isSubmitting;
   const isIncreaseDisabled = ticketCount >= maxTickets || isSubmitting;
 
+  const isConfirmDisabled =
+    isSubmitting ||
+    !Number.isInteger(ticketCount) ||
+    ticketCount < 1 ||
+    ticketCount > maxTickets;
+
   const handleConfirmBooking = async () => {
-    if (isSubmitting) {
+    if (isConfirmDisabled) {
       return;
     }
 
@@ -33,13 +47,12 @@ const BookingScreen = ({ route, navigation }) => {
       const booking = await createBooking(event.id, ticketCount);
 
       navigation.navigate("BookingConfirmation", {
-        event: event,
+        event,
         numberOfTickets: ticketCount,
-        booking: booking,
+        booking,
       });
     } catch (error) {
       console.error("Booking failed:", error);
-
       setErrorMessage("bookingError");
     } finally {
       setIsSubmitting(false);
@@ -48,10 +61,7 @@ const BookingScreen = ({ route, navigation }) => {
 
   return (
     <ScreenContainer scrollable style={styles.content}>
-      <Text
-        style={styles.title}
-        accessibilityRole="header"
-      >
+      <Text style={styles.title} accessibilityRole="header">
         {t("bookTickets")}
       </Text>
 
@@ -75,11 +85,11 @@ const BookingScreen = ({ route, navigation }) => {
           accessibilityState={{
             disabled: isDecreaseDisabled,
           }}
-          onPress={() => {
-            if (ticketCount > 1) {
-              setTicketCount(ticketCount - 1);
-            }
-          }}
+          onPress={() =>
+            setTicketCount((currentCount) =>
+              currentCount > 1 ? currentCount - 1 : currentCount,
+            )
+          }
         >
           <Text
             style={[
@@ -110,11 +120,11 @@ const BookingScreen = ({ route, navigation }) => {
           accessibilityState={{
             disabled: isIncreaseDisabled,
           }}
-          onPress={() => {
-            if (ticketCount < maxTickets) {
-              setTicketCount(ticketCount + 1);
-            }
-          }}
+          onPress={() =>
+            setTicketCount((currentCount) =>
+              currentCount < maxTickets ? currentCount + 1 : currentCount,
+            )
+          }
         >
           <Text
             style={[
@@ -148,12 +158,12 @@ const BookingScreen = ({ route, navigation }) => {
       <Pressable
         style={[
           styles.confirmButton,
-          isSubmitting && styles.disabledButton,
+          isConfirmDisabled && styles.disabledButton,
         ]}
-        disabled={isSubmitting}
+        disabled={isConfirmDisabled}
         accessibilityRole="button"
         accessibilityState={{
-          disabled: isSubmitting,
+          disabled: isConfirmDisabled,
           busy: isSubmitting,
         }}
         onPress={handleConfirmBooking}
@@ -161,12 +171,10 @@ const BookingScreen = ({ route, navigation }) => {
         <Text
           style={[
             styles.confirmButtonText,
-            isSubmitting && styles.disabledButtonText,
+            isConfirmDisabled && styles.disabledButtonText,
           ]}
         >
-          {isSubmitting
-            ? t("bookingInProgress")
-            : t("confirmBooking")}
+          {isSubmitting ? t("bookingInProgress") : t("confirmBooking")}
         </Text>
       </Pressable>
     </ScreenContainer>

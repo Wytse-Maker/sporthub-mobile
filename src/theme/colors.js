@@ -9,7 +9,7 @@ export const lightColors = {
   success: "#15803D",
   error: "#B91C1C",
   inputBackground: "#FFFFFF",
-  placeholder: "#777777",
+  placeholder: "#666666",
 
   inputBorder: "#767676",
   switchTrackOff: "#767676",

@@ -1,11 +1,11 @@
 import { View, Text, StyleSheet, FlatList, Pressable } from "react-native";
-
 import { useCallback, useState } from "react";
 import { useFocusEffect } from "@react-navigation/native";
 import { getBookingsByUserId, cancelBooking } from "../services/bookingService";
 import { getEventById } from "../services/eventService";
 import { useSettings } from "../context/SettingsContext";
 import ScreenContainer from "../components/ScreenContainer";
+import { DEMO_USER_ID } from "../config/demoConfig";
 
 const MyBookingsScreen = () => {
   const { colors, t } = useSettings();
@@ -23,7 +23,7 @@ const MyBookingsScreen = () => {
     setLoadErrorMessage("");
 
     try {
-      const data = await getBookingsByUserId(1);
+      const data = await getBookingsByUserId(DEMO_USER_ID);
 
       const bookingsWithEvents = await Promise.all(
         data.map(async (booking) => {
@@ -83,10 +83,7 @@ const MyBookingsScreen = () => {
   if (isLoading) {
     return (
       <ScreenContainer style={styles.content}>
-        <Text
-          style={styles.loadingText}
-          accessibilityLiveRegion="polite"
-        >
+        <Text style={styles.loadingText} accessibilityLiveRegion="polite">
           {t("loadingBookings")}
         </Text>
       </ScreenContainer>
@@ -109,9 +106,7 @@ const MyBookingsScreen = () => {
           accessibilityRole="button"
           onPress={loadBookings}
         >
-          <Text style={styles.retryButtonText}>
-            {t("retry")}
-          </Text>
+          <Text style={styles.retryButtonText}>{t("retry")}</Text>
         </Pressable>
       </ScreenContainer>
     );
@@ -119,10 +114,7 @@ const MyBookingsScreen = () => {
 
   return (
     <ScreenContainer style={styles.content}>
-      <Text
-        style={styles.title}
-        accessibilityRole="header"
-      >
+      <Text style={styles.title} accessibilityRole="header">
         {t("myBookings")}
       </Text>
 
@@ -142,10 +134,7 @@ const MyBookingsScreen = () => {
         data={bookings}
         keyExtractor={(item) => item.id.toString()}
         ListEmptyComponent={
-          <Text
-            style={styles.emptyText}
-            accessibilityLiveRegion="polite"
-          >
+          <Text style={styles.emptyText} accessibilityLiveRegion="polite">
             {t("noBookings")}
           </Text>
         }
@@ -171,16 +160,8 @@ const MyBookingsScreen = () => {
                 : item.status;
 
           return (
-            <View
-              style={[
-                styles.card,
-                isCancelled && styles.cancelledCard,
-              ]}
-            >
-              <Text
-                style={styles.matchup}
-                accessibilityRole="header"
-              >
+            <View style={[styles.card, isCancelled && styles.cancelledCard]}>
+              <Text style={styles.matchup} accessibilityRole="header">
                 {item.event?.homeTeamName} vs {item.event?.awayTeamName}
               </Text>
 
@@ -231,9 +212,7 @@ const MyBookingsScreen = () => {
                   disabled={isCancelDisabled}
                   accessibilityRole="button"
                   accessibilityLabel={
-                    `${isCancelling
-                      ? t("cancelling")
-                      : t("cancelBooking")}: ` +
+                    `${isCancelling ? t("cancelling") : t("cancelBooking")}: ` +
                     `${item.event?.homeTeamName} vs ` +
                     `${item.event?.awayTeamName}`
                   }
@@ -246,13 +225,10 @@ const MyBookingsScreen = () => {
                   <Text
                     style={[
                       styles.cancelButtonText,
-                      isCancelDisabled &&
-                        styles.disabledButtonText,
+                      isCancelDisabled && styles.disabledButtonText,
                     ]}
                   >
-                    {isCancelling
-                      ? t("cancelling")
-                      : t("cancelBooking")}
+                    {isCancelling ? t("cancelling") : t("cancelBooking")}
                   </Text>
                 </Pressable>
               )}
