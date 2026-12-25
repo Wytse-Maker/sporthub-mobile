@@ -6,61 +6,69 @@ const EventAvailability = ({ event }) => {
 
   const styles = createStyles(colors);
 
-  const occupancy = Number(event.occupancyPercentage);
+  const {
+    capacity,
+    reservedTickets,
+    availableTickets,
+    occupancyPercentage: rawOccupancy,
+    soldOut,
+  } = event;
 
-  const occupancyPercentage = Number.isFinite(occupancy)
-    ? Math.max(0, Math.min(100, occupancy))
-    : 0;
+  const occupancyPercentage =
+    typeof rawOccupancy === "number" ||
+    (typeof rawOccupancy === "string" && rawOccupancy.trim() !== "")
+      ? Number(rawOccupancy)
+      : NaN;
+
+  const hasValidOccupancy =
+    Number.isFinite(occupancyPercentage) &&
+    occupancyPercentage >= 0 &&
+    occupancyPercentage <= 100;
 
   return (
     <View style={styles.container}>
       <Text style={styles.info}>
-        {t("capacity")}: {event.capacity}
+        {t("capacity")}: {capacity}
       </Text>
 
       <Text style={styles.info}>
-        {t("reservedTickets")}: {event.reservedTickets}
+        {t("reservedTickets")}: {reservedTickets}
       </Text>
 
       <Text style={styles.info}>
-        {t("availableTickets")}: {event.availableTickets}
+        {t("availableTickets")}: {availableTickets}
       </Text>
 
       <Text style={styles.info}>
-        {t("occupancy")}: {event.occupancyPercentage}%
+        {t("occupancy")}: {hasValidOccupancy ? `${occupancyPercentage}%` : "—"}
       </Text>
 
-      <View
-        style={styles.occupancyBar}
-        accessible={true}
-        accessibilityRole="progressbar"
-        accessibilityLabel={t("occupancy")}
-        accessibilityValue={{
-          min: 0,
-          max: 100,
-          now: Math.round(occupancyPercentage),
-        }}
-      >
+      {hasValidOccupancy && (
         <View
-          style={[
-            styles.occupancyFill,
-            { width: `${occupancyPercentage}%` },
-          ]}
-        />
-      </View>
+          style={styles.occupancyBar}
+          accessible={true}
+          accessibilityRole="progressbar"
+          accessibilityLabel={t("occupancy")}
+          accessibilityValue={{
+            min: 0,
+            max: 100,
+            now: Math.round(occupancyPercentage),
+          }}
+        >
+          <View
+            style={[styles.occupancyFill, { width: `${occupancyPercentage}%` }]}
+          />
+        </View>
+      )}
 
       <Text
         accessibilityLiveRegion="polite"
         style={[
           styles.status,
-          event.soldOut
-            ? styles.soldOutStatus
-            : styles.availableStatus,
+          soldOut ? styles.soldOutStatus : styles.availableStatus,
         ]}
       >
-        {event.soldOut
-          ? t("soldOut")
-          : t("ticketsAvailable")}
+        {soldOut ? t("soldOut") : t("ticketsAvailable")}
       </Text>
     </View>
   );

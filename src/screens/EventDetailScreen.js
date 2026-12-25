@@ -14,10 +14,9 @@ const EventDetailScreen = ({ route, navigation }) => {
   const [availability, setAvailability] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState("");
+  const [retryCount, setRetryCount] = useState(0);
 
-  const [date = "", timeWithSeconds = ""] = (
-    event.startTime ?? ""
-  ).split("T");
+  const [date = "", timeWithSeconds = ""] = (event.startTime ?? "").split("T");
 
   const time = timeWithSeconds.slice(0, 5);
 
@@ -25,22 +24,38 @@ const EventDetailScreen = ({ route, navigation }) => {
   const isPastEvent = eventDateTime < new Date();
 
   useEffect(() => {
+    let isMounted = true;
+
     const loadAvailability = async () => {
+      setIsLoading(true);
+      setAvailability(null);
       setErrorMessage("");
 
       try {
         const data = await getEventAvailability(event.id);
-        setAvailability(data);
+
+        if (isMounted) {
+          setAvailability(data);
+        }
       } catch (error) {
         console.error("Failed to load availability:", error);
-        setErrorMessage("availabilityLoadError");
+
+        if (isMounted) {
+          setErrorMessage("availabilityLoadError");
+        }
       } finally {
-        setIsLoading(false);
+        if (isMounted) {
+          setIsLoading(false);
+        }
       }
     };
 
     loadAvailability();
-  }, [event.id]);
+
+    return () => {
+      isMounted = false;
+    };
+  }, [event.id, retryCount]);
 
   const eventWithAvailability = availability
     ? {
@@ -50,20 +65,19 @@ const EventDetailScreen = ({ route, navigation }) => {
     : event;
 
   const isBookingDisabled =
-    !availability || availability.soldOut || isPastEvent;
+    isLoading ||
+    errorMessage !== "" ||
+    !availability ||
+    availability.soldOut ||
+    isPastEvent;
 
   return (
     <ScreenContainer scrollable style={styles.content}>
-      <Text
-        style={styles.title}
-        accessibilityRole="header"
-      >
+      <Text style={styles.title} accessibilityRole="header">
         {event.homeTeamName} vs {event.awayTeamName}
       </Text>
 
-      <Text style={styles.venue}>
-        {event.venueName}
-      </Text>
+      <Text style={styles.venue}>{event.venueName}</Text>
 
       <Text style={styles.info}>
         {t("date")}: {date}
@@ -78,27 +92,32 @@ const EventDetailScreen = ({ route, navigation }) => {
       </Text>
 
       {isLoading && (
-        <Text
-          style={styles.loadingText}
-          accessibilityLiveRegion="polite"
-        >
+        <Text style={styles.loadingText} accessibilityLiveRegion="polite">
           {t("loadingAvailability")}
         </Text>
       )}
 
       {errorMessage !== "" && (
-        <Text
-          style={styles.errorText}
-          accessibilityRole="alert"
-          accessibilityLiveRegion="assertive"
-        >
-          {t(errorMessage)}
-        </Text>
+        <>
+          <Text
+            style={styles.errorText}
+            accessibilityRole="alert"
+            accessibilityLiveRegion="assertive"
+          >
+            {t(errorMessage)}
+          </Text>
+
+          <Pressable
+            style={styles.bookButton}
+            accessibilityRole="button"
+            onPress={() => setRetryCount((count) => count + 1)}
+          >
+            <Text style={styles.bookButtonText}>{t("retry")}</Text>
+          </Pressable>
+        </>
       )}
 
-      {availability && (
-        <EventAvailability event={eventWithAvailability} />
-      )}
+      {availability && <EventAvailability event={eventWithAvailability} />}
 
       {availability && (
         <Pressable

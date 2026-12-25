@@ -17,9 +17,7 @@ const ScreenContainer = ({
         style={styles.container}
         contentContainerStyle={styles.scrollContent}
       >
-        <View style={[styles.content, style]}>
-          {children}
-        </View>
+        <View style={[styles.content, style]}>{children}</View>
       </ScrollView>
     );
   }
@@ -46,7 +44,7 @@ const createStyles = (colors, maxWidth) =>
 
     content: {
       width: "100%",
-      maxWidth: maxWidth,
+      maxWidth,
       alignSelf: "center",
       flexGrow: 1,
     },

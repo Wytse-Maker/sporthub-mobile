@@ -1,4 +1,5 @@
 import apiRequest from "./apiClient";
+import { DEMO_USER_ID } from "../config/demoConfig";
 
 const createBooking = async (eventId, numberOfTickets) => {
   return apiRequest("/api/bookings", {
@@ -7,9 +8,9 @@ const createBooking = async (eventId, numberOfTickets) => {
       "Content-Type": "application/json",
     },
     body: JSON.stringify({
-      userId: 1,
+      userId: DEMO_USER_ID,
       sportEventId: eventId,
-      numberOfTickets: numberOfTickets,
+      numberOfTickets,
     }),
   });
 };

@@ -9,6 +9,7 @@ const getEvents = async () => {
 const getEventAvailability = async (sportEventId) => {
   return apiRequest(`/api/sport-events/${sportEventId}/availability`);
 };
+
 const getEventById = async (sportEventId) => {
   return apiRequest(`/api/sport-events/${sportEventId}`);
 };
