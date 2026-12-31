@@ -1,17 +1,19 @@
+import { useState } from "react";
 import {
   NavigationContainer,
   DefaultTheme,
   DarkTheme,
 } from "@react-navigation/native";
+import { SafeAreaProvider } from "react-native-safe-area-context";
 
 import AppNavigator from "./src/navigation/AppNavigator";
-import {
-  SettingsProvider,
-  useSettings,
-} from "./src/context/SettingsContext";
+import DemoAccessScreen from "./src/screens/DemoAccessScreen";
+import { IS_CLOUD_API } from "./src/config/apiConfig";
+import { SettingsProvider, useSettings } from "./src/context/SettingsContext";
 
 const AppContent = () => {
   const { darkMode, colors } = useSettings();
+  const [hasDemoAccess, setHasDemoAccess] = useState(false);
 
   const baseTheme = darkMode ? DarkTheme : DefaultTheme;
 
@@ -28,6 +30,10 @@ const AppContent = () => {
     },
   };
 
+  if (IS_CLOUD_API && !hasDemoAccess) {
+    return <DemoAccessScreen onConnected={() => setHasDemoAccess(true)} />;
+  }
+
   return (
     <NavigationContainer theme={navigationTheme}>
       <AppNavigator />
@@ -37,8 +43,10 @@ const AppContent = () => {
 
 export default function App() {
   return (
-    <SettingsProvider>
-      <AppContent />
-    </SettingsProvider>
+    <SafeAreaProvider>
+      <SettingsProvider>
+        <AppContent />
+      </SettingsProvider>
+    </SafeAreaProvider>
   );
 }

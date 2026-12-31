@@ -61,6 +61,21 @@ export const translations = {
     loadingBookings: "Loading bookings...",
     bookingsLoadError: "Bookings could not be loaded.",
     noBookings: "You don't have any bookings yet.",
+    demoAccessTitle: "Demo access",
+    demoAccessDescription:
+      "Enter your demo access token to connect to the SportHub cloud API.",
+    demoAccessTokenLabel: "Access token",
+    demoAccessPlaceholder: "Enter your access token",
+    demoAccessConnect: "Connect",
+    demoAccessConnecting:
+      "Connecting to the server. This may take a few minutes.",
+    demoAccessColdStart:
+      "The first connection may take a few minutes while the cloud server starts.",
+    demoAccessInvalidFormat: "Please enter a valid 64-character access token.",
+    demoAccessInvalidToken: "Access denied. Please check your access token.",
+    demoAccessTimeout: "The connection timed out. Please try again.",
+    demoAccessConnectionError:
+      "Unable to connect to the server. Please try again.",
   },
 
   nl: {
@@ -82,8 +97,7 @@ export const translations = {
     searchEvents: "Zoek evenementen...",
     searchAccessibility: "Zoek sportevenementen",
     loadingEvents: "Evenementen laden...",
-    eventsLoadError:
-      "Evenementen konden niet worden geladen. Probeer opnieuw.",
+    eventsLoadError: "Evenementen konden niet worden geladen. Probeer opnieuw.",
     noEventsFound: "Geen evenementen gevonden.",
     retry: "Opnieuw proberen",
 
@@ -99,8 +113,7 @@ export const translations = {
     occupancy: "Bezettingsgraad",
     ticketsAvailable: "Tickets beschikbaar",
     loadingAvailability: "Beschikbaarheid laden...",
-    availabilityLoadError:
-      "Beschikbaarheid kon niet worden geladen.",
+    availabilityLoadError: "Beschikbaarheid kon niet worden geladen.",
 
     bookTickets: "Tickets boeken",
     ticketPrice: "Ticketprijs",
@@ -110,8 +123,7 @@ export const translations = {
     maximumTickets: "Maximaal {count} tickets voor deze boeking",
     confirmBooking: "Boeking bevestigen",
     bookingInProgress: "Boeking verwerken...",
-    bookingError:
-      "Boeking kon niet worden voltooid. Probeer opnieuw.",
+    bookingError: "Boeking kon niet worden voltooid. Probeer opnieuw.",
     decreaseTickets: "Aantal tickets verminderen",
     increaseTickets: "Aantal tickets verhogen",
 
@@ -128,5 +140,20 @@ export const translations = {
     loadingBookings: "Boekingen laden...",
     bookingsLoadError: "Boekingen konden niet worden geladen.",
     noBookings: "Je hebt nog geen boekingen.",
+    demoAccessTitle: "Demotoegang",
+    demoAccessDescription:
+      "Voer je demo-toegangstoken in om verbinding te maken met de SportHub-cloud-API.",
+    demoAccessTokenLabel: "Toegangstoken",
+    demoAccessPlaceholder: "Voer je toegangstoken in",
+    demoAccessConnect: "Verbinden",
+    demoAccessConnecting:
+      "Verbinding maken met de server. Dit kan enkele minuten duren.",
+    demoAccessColdStart:
+      "De eerste verbinding kan enkele minuten duren terwijl de cloudserver opstart.",
+    demoAccessInvalidFormat: "Voer een geldig toegangstoken van 64 tekens in.",
+    demoAccessInvalidToken: "Toegang geweigerd. Controleer je toegangstoken.",
+    demoAccessTimeout: "De verbinding is verlopen. Probeer opnieuw.",
+    demoAccessConnectionError:
+      "Kan geen verbinding maken met de server. Probeer opnieuw.",
   },
 };
